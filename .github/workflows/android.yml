@@ -49,6 +49,20 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Fix Material 3 experimental API
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/BusinessXPlus/app/src/main/java/com/businessx/plus/MainActivity.kt")
+          s = p.read_text()
+          target = "private fun SalesEntryScreen("
+          replacement = "@OptIn(ExperimentalMaterial3Api::class)\n" + target
+          if target not in s:
+              raise SystemExit("SalesEntryScreen function not found")
+          s = s.replace(target, replacement, 1)
+          p.write_text(s)
+          PY
+
       - name: Build APK
         working-directory: source/BusinessXPlus
         run: gradle :app:assembleDebug
@@ -57,4 +71,3 @@ jobs:
         with:
           name: BusinessX-Plus-debug-apk
           path: source/BusinessXPlus/app/build/outputs/apk/debug/app-debug.apk
-
