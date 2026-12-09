@@ -29,39 +29,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract project
-        run: unzip BusinessXPlus_Kotlin_v1.1_phone_build.zip -d source
-
-      - name: Fix Java and Kotlin versions
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("source/BusinessXPlus/app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace(
-              '    buildFeatures { compose = true }',
-              '''    compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              buildFeatures { compose = true }'''
-          )
-          p.write_text(s)
-          PY
-
-      - name: Fix Material 3 experimental API
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("source/BusinessXPlus/app/src/main/java/com/businessx/plus/MainActivity.kt")
-          s = p.read_text()
-          target = "private fun SalesEntryScreen("
-          replacement = "@OptIn(ExperimentalMaterial3Api::class)\n" + target
-          if target not in s:
-              raise SystemExit("SalesEntryScreen function not found")
-          s = s.replace(target, replacement, 1)
-          p.write_text(s)
-          PY
+      - name: Extract v2 project
+        run: unzip BusinessXPlus_Kotlin_v2.0_phone_build.zip -d source
 
       - name: Build APK
         working-directory: source/BusinessXPlus
@@ -69,5 +38,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BusinessX-Plus-debug-apk
+          name: BusinessX-Plus-v2-debug-apk
           path: source/BusinessXPlus/app/build/outputs/apk/debug/app-debug.apk
