@@ -26,8 +26,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project ZIP
-        run: unzip -q BusinessXPlus_Kotlin_v2.1_phone_build.zip -d source
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Install Android SDK packages
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract v2.2 project ZIP
+        run: unzip -q BusinessXPlus_Kotlin_v2.2_phone_build.zip -d source
 
       - name: Build debug APK
         working-directory: source/BusinessXPlus_v2.1
@@ -36,5 +45,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BusinessX-Plus-v2.1-debug-apk
+          name: BusinessX-Plus-v2.2-APK
           path: source/BusinessXPlus_v2.1/app/build/outputs/apk/debug/app-debug.apk
+
